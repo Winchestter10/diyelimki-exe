@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sorular - Liste</title>
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;margin:18px;color:#111;background:#f7f7f7}
+  h1{margin-top:0}
+  .status{color:#666;margin-bottom:12px}
+  .q{background:#fff;border-radius:6px;padding:12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .q .title{font-weight:700;margin-bottom:6px}
+  .q .meta{font-size:13px;color:#666;margin-bottom:8px}
+  .q .body{white-space:pre-wrap;color:#222}
+</style>
+</head>
+<body>
+  <h1>Sorular</h1>
+  <div id="status" class="status">Yükleniyor...</div>
+  <div id="list"></div>
+
+<script>
+(async function(){
+  const status = document.getElementById('status');
+  const list = document.getElementById('list');
+
+  async function loadAll(){
+    status.textContent = 'Sunucudan sorular çekiliyor...';
+    list.innerHTML = '';
+    try{
+      const res = await fetch('/api/questions?page=1&pageSize=10000', { cache: 'no-store' });
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const rows = data.questions || [];
+      status.textContent = rows.length + ' soru bulundu';
+      if(!rows.length){
+        list.innerHTML = '<div class="status">Hiç soru yok</div>';
+        return;
+      }
+      rows.forEach((r,i)=>{
+        const el = document.createElement('div');
+        el.className = 'q';
+        const title = r.title || ('Soru ' + (i+1));
+        const meta = r.se_qid ? 'id: ' + r.se_qid : '';
+        el.innerHTML = '<div class="title">'+escapeHtml(title)+'</div>'
+                     + '<div class="meta">'+escapeHtml(meta)+'</div>'
+                     + '<div class="body">'+escapeHtml(r.body||'')+'</div>';
+        list.appendChild(el);
+      });
+    } catch(err){
+      status.textContent = 'Yükleme hatası: ' + (err.message||err);
+      console.error(err);
+    }
+  }
+
+  function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  await loadAll();
+})();
+</script>
+</body>
+</html>

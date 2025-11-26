@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin - Sorular</title>
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;margin:18px;color:#111}
+  h2{margin-top:10px}
+  table{width:100%;border-collapse:collapse;margin-top:8px}
+  th,td{border:1px solid #ddd;padding:8px}
+  tr:nth-child(even){background:#f7f7f7}
+  input,textarea,select{width:100%;box-sizing:border-box;padding:6px}
+  .actions button{margin-right:6px}
+  .toolbar{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .pagination{display:flex;gap:6px;align-items:center;margin-top:8px}
+  .small{width:120px}
+</style>
+</head>
+<body>
+  <h1>Admin - Sorular</h1>
+
+  <section>
+    <h2>Giriş (Token)</h2>
+    <div class="toolbar">
+      <input id="tokenInput" placeholder="Admin token" class="small">
+      <button id="tokenSave">Kaydet</button>
+      <div id="tokenStatus" style="color:#666"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Yeni Soru Ekle</h2>
+    <input id="newTitle" placeholder="Başlık"><br><br>
+    <textarea id="newBody" rows="4" placeholder="Gövde"></textarea><br>
+    <button id="addBtn">Ekle</button>
+  </section>
+
+  <section>
+    <h2>Toplu Yükle</h2>
+    <div>
+      JSON dosya <input type="file" id="jsonFile" accept=".json">
+      <button id="uploadJsonBtn">Yükle JSON</button>
+    </div>
+    <div style="margin-top:8px">
+      CSV dosya <input type="file" id="csvFile" accept=".csv">
+      <button id="uploadCsvBtn">Yükle CSV</button>
+    </div>
+    <div style="margin-top:8px">
+      <button id="exportCsv">CSV İndir (Sunucu)</button>
+      <button id="exportSelected">Seçiliyi İndir (Client)</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Mevcut Sorular</h2>
+    <div class="toolbar">
+      <input id="search" placeholder="Ara başlık/gövde" style="flex:1">
+      <select id="pageSize" class="small"><option>10</option><option selected>20</option><option>50</option><option>100</option></select>
+      <button id="searchBtn">Ara</button>
+    </div>
+    <div id="listWrap">Yükleniyor...</div>
+    <div class="pagination" id="pager"></div>
+  </section>
+
+<script>
+  // ensure adminToken is loaded from sessionStorage
+  let adminKey = sessionStorage.getItem('adminKey') || '';
+  const tokenInput = document.getElementById('tokenInput');
+  const tokenStatus = document.getElementById('tokenStatus');
+  tokenInput.value = adminKey;
+  function setToken(t){ adminKey = t||''; sessionStorage.setItem('adminKey', adminKey); tokenInput.value = adminKey; tokenStatus.textContent = adminKey ? 'Key ayarlı' : 'Key yok'; }
+  document.getElementById('tokenSave').addEventListener('click', ()=> setToken(tokenInput.value.trim()));
+
+  // helper: append key as query param if present
+  function withTokenUrl(path){
+    if(!adminKey) return path;
+    return path + (path.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(adminKey);
+  }
+
+  // helper: use for admin fetch calls (adds key as query param)
+  async function adminFetch(path, opts){
+    opts = opts || {};
+    if(opts.body && !(opts.body instanceof FormData) && typeof opts.body === 'object'){
+      opts.headers = opts.headers || {};
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(opts.body);
+    }
+    // also add header for safety
+    opts.headers = opts.headers || {};
+    if(adminKey) opts.headers['x-admin-key'] = adminKey;
+    const url = withTokenUrl(path);
+    const res = await fetch(url, opts);
+    if(!res.ok) throw new Error(await res.text());
+    return res;
+  }
+
+  // Compat shim: eğer eski kodlar api(...) çağırıyorsa çalışsın diye
+  async function api(path, opts){
+    opts = opts || {};
+    opts.headers = opts.headers || {};
+    const token = sessionStorage.getItem('adminToken') || '';
+    // FormData ise Content-Type ayarlama
+    if(opts.body && !(opts.body instanceof FormData) && typeof opts.body === 'object'){
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(opts.body);
+    }
+    const url = token ? path + (path.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(token) : path;
+    const res = await fetch(url, opts);
+    if(!res.ok) throw new Error(await res.text());
+    return res;
+  }
+
+  function escapeHtml(s){ if(!s) return ''; return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function escapeAttr(s){ return (s||'').replace(/"/g,'&quot;'); }
+
+  async function loadList(page=1){
+    const wrap = document.getElementById('listWrap');
+    wrap.textContent = 'Yükleniyor...';
+    const q = document.getElementById('search').value.trim();
+    const pageSize = parseInt(document.getElementById('pageSize').value,10);
+    try{
+      const res = await api(`/api/questions?q=${encodeURIComponent(q)}&page=${page}&pageSize=${pageSize}`);
+      const data = await res.json();
+      const rows = data.questions || [];
+      const total = data.total || 0;
+      if(!rows.length){ wrap.innerHTML = '<em>Liste boş</em>'; renderPager(total,page,pageSize); return; }
+      const tbl = document.createElement('table');
+      tbl.innerHTML = '<thead><tr><th><input id="chkAll" type="checkbox"></th><th>se_qid</th><th>Başlık</th><th>Gövde</th><th>İşlemler</th></tr></thead>';
+      const tb = document.createElement('tbody');
+      rows.forEach(r=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td><input class="sel" type="checkbox" data-id="${r.se_qid}"></td>
+          <td>${r.se_qid}</td>
+          <td><div class="cell title">${escapeHtml(r.title)}</div></td>
+          <td><div class="cell body">${escapeHtml(r.body)}</div></td>
+          <td class="actions">
+            <button data-id="${r.se_qid}" class="edit">Düzenle</button>
+            <button data-id="${r.se_qid}" class="delete">Sil</button>
+          </td>`;
+        tb.appendChild(tr);
+      });
+      tbl.appendChild(tb);
+      wrap.innerHTML=''; wrap.appendChild(tbl);
+
+      document.getElementById('chkAll').addEventListener('change', function(){ document.querySelectorAll('.sel').forEach(cb=>cb.checked = this.checked); });
+
+      wrap.querySelectorAll('button.edit').forEach(btn=>{
+        btn.addEventListener('click', async (e)=>{
+          const id = btn.dataset.id;
+          const tr = btn.closest('tr');
+          const titleCell = tr.querySelector('.title');
+          const bodyCell = tr.querySelector('.body');
+          const curTitle = titleCell.textContent;
+          const curBody = bodyCell.textContent;
+          titleCell.innerHTML = `<input value="${escapeAttr(curTitle)}">`;
+          bodyCell.innerHTML = `<textarea rows="4">${escapeHtml(curBody)}</textarea>`;
+          btn.textContent = 'Kaydet';
+          btn.onclick = async ()=>{
+            const newTitle = titleCell.querySelector('input').value;
+            const newBody = bodyCell.querySelector('textarea').value;
+            try{ await api('/api/update-question/'+encodeURIComponent(id), { method:'PUT', body:{ title:newTitle, body:newBody } }); loadList(); } catch(err){ alert(err.message); }
+          };
+        });
+      });
+      wrap.querySelectorAll('button.delete').forEach(btn=>{
+        btn.addEventListener('click', async ()=>{
+          if(!confirm('Silinsin mi?')) return;
+          try{ await api('/api/delete-question/'+encodeURIComponent(btn.dataset.id), { method:'DELETE' }); loadList(); } catch(err){ alert(err.message); }
+        });
+      });
+
+      renderPager(total, page, pageSize);
+    } catch(err){
+      document.getElementById('listWrap').textContent = 'Yükleme hatası: ' + err.message;
+    }
+  }
+
+  function renderPager(total, page, pageSize){
+    const pager = document.getElementById('pager'); pager.innerHTML = '';
+    const pages = Math.ceil(total/pageSize) || 1;
+    const start = Math.max(1, page-3);
+    const end = Math.min(pages, page+3);
+    const info = document.createElement('div'); info.textContent = `Toplam ${total} — Sayfa ${page}/${pages}`; pager.appendChild(info);
+    for(let p=start;p<=end;p++){
+      const b = document.createElement('button'); b.textContent = p; if(p===page) b.disabled=true;
+      b.addEventListener('click', ()=> loadList(p));
+      pager.appendChild(b);
+    }
+  }
+
+  document.getElementById('searchBtn').addEventListener('click', ()=> loadList(1));
+  document.getElementById('pageSize').addEventListener('change', ()=> loadList(1));
+
+  document.getElementById('uploadCsvBtn').addEventListener('click', async ()=>{
+    const f = document.getElementById('csvFile').files[0];
+    if(!f) return alert('CSV dosyası seçin');
+    const fd = new FormData(); fd.append('file', f);
+    try{
+      await adminFetch('/api/upload-csv', { method: 'POST', body: fd });
+      alert('CSV yüklendi'); loadList();
+    } catch(err){ alert('Hata: ' + err.message); }
+  });
+
+  document.getElementById('uploadJsonBtn').addEventListener('click', async ()=>{
+    const f = document.getElementById('jsonFile').files[0]; if(!f) return alert('JSON dosyası seçin');
+    const txt = await f.text();
+    let parsed;
+    try{ parsed = JSON.parse(txt); } catch(e){ return alert('Geçersiz JSON'); }
+    try{ await adminFetch('/api/upload-json', { method:'POST', body: parsed }); alert('Yüklendi'); loadList(); } catch(err){ alert(err.message); }
+  });
+
+  document.getElementById('addBtn').addEventListener('click', async ()=>{
+    const title = document.getElementById('newTitle').value;
+    const body = document.getElementById('newBody').value;
+    try{ await adminFetch('/api/add-question', { method:'POST', body:{ title, body } }); document.getElementById('newTitle').value=''; document.getElementById('newBody').value=''; loadList(); } catch(err){ alert(err.message); }
+  });
+
+  document.getElementById('exportCsv').addEventListener('click', async ()=>{
+    try{
+      const res = await fetch('/api/export-csv', { headers: adminToken ? { 'x-admin-token': adminToken } : {} });
+      if(!res.ok) throw new Error(await res.text());
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'questions.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    } catch(err){ alert(err.message); }
+  });
+
+  document.getElementById('exportSelected').addEventListener('click', ()=>{
+    const rows = Array.from(document.querySelectorAll('.sel:checked')).map(cb=> {
+      const tr = cb.closest('tr');
+      return {
+        se_qid: tr.children[1].textContent,
+        title: tr.children[2].textContent,
+        body: tr.children[3].textContent
+      };
+    });
+    if(!rows.length) return alert('Hiç seçim yok');
+    const header = ['se_qid','title','body'];
+    const lines = rows.map(r => header.map(h => `"${(r[h]||'').replace(/"/g,'""')}"`).join(','));
+    const csv = header.join(',') + '\n' + lines.join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'selected-questions.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  });
+
+  setToken(adminToken);
+  loadList();
+</script>
+</body>
+</html>

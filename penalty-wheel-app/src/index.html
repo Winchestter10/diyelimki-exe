@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ceza Çarkı</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header><div class="brand">Ceza Çarkı</div></header>
+    <main>
+      <div class="card" role="main" aria-live="polite">
+        <div class="q-title" id="qTitle">Henüz soru yüklenmedi.</div>
+        <div class="q-body" id="qBody"></div>
+        <div class="controls">
+          <button id="prevBtn" disabled>Önceki</button>
+          <button id="newBtn" class="primary">Yeni Soru</button>
+          <button id="penaltyBtn">Ceza</button>
+        </div>
+      </div>
+    </main>
+    <footer id="status">Yükleniyor...</footer>
+  </div>
+
+  <!-- Penalty modal -->
+  <div id="penaltyModal" class="modal-backdrop" role="dialog" aria-hidden="true">
+    <div class="modal" role="document" style="background:var(--card);padding:14px;border-radius:10px">
+      <h3 style="margin:0 0 8px 0">Ceza Çarkı</h3>
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div id="wheel" class="wheel" title="Çarka tıklayın">
+          <div class="arrow-indicator"></div>
+        </div>
+        <div id="penResult" style="min-height:22px;color:var(--muted);margin-top:6px"></div>
+        <div id="chosenPenalty" style="margin-top:6px;font-weight:800;color:var(--accent)"></div>
+      </div>
+      <div style="margin-top:12px;text-align:right">
+        <button id="penContinue">Devam Et</button>
+        <button id="penCancel">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

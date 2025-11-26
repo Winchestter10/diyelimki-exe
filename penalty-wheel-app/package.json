@@ -1,0 +1,16 @@
+{
+  "name": "penalty-wheel-app",
+  "version": "1.0.0",
+  "description": "A web application featuring a penalty wheel that randomly selects penalties for users.",
+  "main": "src/js/app.js",
+  "scripts": {
+    "start": "live-server src",
+    "build": "echo 'Build step can be added here.'"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "live-server": "^1.2.1"
+  },
+  "author": "",
+  "license": "ISC"
+}

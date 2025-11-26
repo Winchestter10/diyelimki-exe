@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Diyelim Ki?</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#0f1720;
+      --accent:#7ce3e6;
+      --muted:#9aa4b2;
+      --logo-height-desktop: 100px;   /* masaüstü yüksekliği */
+      --logo-height-mobile: 44px;    /* mobil yüksekliği */
+    }
+    html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Arial;background:var(--bg);color:#e6eef6}
+    .wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:28px}
+    header{width:100%;max-width:900px;display:flex;align-items:center;justify-content:center;padding:18px 0;position:relative}
+    .brand{font-size:22px;font-weight:800;color:var(--accent);letter-spacing:0.4px}
+    /* logo container / image */
+    .brand img{
+      display:block;
+      height:var(--logo-height-desktop);
+      max-width:100%;
+      width:auto;
+      object-fit:contain;
+      border-radius: 12px;
+    }
+    @media (max-width:600px){
+      /* daha küçük ekranlarda küçült */
+      .brand img{
+        height
+        :var(--logo-height-mobile);
+      }
+    }
+    main{width:100%;max-width:900px;display:flex;align-items:center;justify-content:center;padding:36px 0;flex:1}
+    .card{width:100%;padding:36px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.05));box-shadow:0 10px 30px rgba(0,0,0,0.6);text-align:center;overflow:hidden}
+    .q-title{font-size:24px;font-weight:700;margin-bottom:12px;opacity:1;transform:none}
+    .q-body{color:var(--muted);font-size:16px;min-height:88px;display:flex;align-items:center;justify-content:center;padding:8px;opacity:1;transform:none}
+    .controls{margin-top:18px;display:flex;gap:12px;justify-content:center}
+    button{padding:10px 16px;border-radius:10px;border:0;background:rgba(255,255,255,0.04);color:inherit;cursor:pointer;font-weight:700;transition:transform .12s ease, box-shadow .12s ease}
+    button:active{transform:translateY(1px)}
+    button.primary{background:linear-gradient(90deg,var(--accent),#4bd4d6);color:#042;box-shadow:0 8px 20px rgba(75,212,214,0.12);font-size:1.02rem}
+    footer{width:100%;max-width:900px;padding:8px 0;text-align:center;color:var(--muted);font-size:12px}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.6);display:flex;align-items:center;justify-content:center;z-index:50;visibility:hidden;opacity:0;transition:opacity .18s}
+    .modal-backdrop.show{visibility:visible;opacity:1}
+    /* pointer styling */
+    .wheel-pointer{
+      position:absolute;
+      left:50%;
+      top:8px;
+      transform:translateX(-50%);
+      width:0;height:0;
+      border-left:14px solid transparent;
+      border-right:14px solid transparent;
+      border-bottom:22px solid var(--accent);
+      z-index:40;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
+    }
+
+    /* wheel & label */
+    .wheel{ width:220px;height:220px;border-radius:50%;box-shadow:0 6px 20px rgba(0,0,0,0.6); cursor:pointer;position:relative;overflow:hidden;border:6px solid rgba(255,255,255,0.03); transition: transform 4s cubic-bezier(.33,1,.68,1); margin:8px 0}
+    .wheel::after{ content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%); width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,0.5);border:3px solid rgba(255,255,255,0.06); z-index:20}
+    .label{ transition: transform .2s, color .2s; color:#fff; font-size:11px; font-weight:700; width:110px; text-align:center; z-index:10; pointer-events:none }
+    .label.selected{ transform: scale(1.06) translateY(-6px); color:#000; font-weight:900; background:rgba(255,255,255,0.9); border-radius:6px; padding:2px 4px; }
+
+    /* spinner */
+    .spinner{width:36px;height:36px;border:4px solid rgba(255,255,255,0.08);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;display:inline-block;vertical-align:middle}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* theme button small */
+    .theme-btn{position:absolute;right:20px;top:18px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,0.03);font-weight:700}
+
+    /* fade/slide animation for question */
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .card.animate .q-title,
+    .card.animate .q-body { animation: fadeSlide 360ms cubic-bezier(.2,.9,.2,1) both; }
+
+    /* mobile adjustments */
+    @media (max-width:600px){
+      .controls{flex-direction:column;gap:10px}
+      button{padding:14px 20px;font-size:1rem;border-radius:12px}
+      button.primary{font-size:1.06rem;padding:14px 20px}
+      .q-title{font-size:20px}
+      .q-body{font-size:15px;padding:10px;min-height:84px}
+      footer{font-size:11px;padding:6px 0}
+      .wheel{ width:180px;height:180px}
+      .wheel::after{ width:36px;height:36px}
+      .wheel-pointer{ top:4px }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <img src="assets/Gemini_Generated_Image_j53q0aj53q0aj53q.png"
+             alt="Diyelim Ki logo" id="appLogo"
+             onerror="console.warn('logo yüklenemedi:', this.src); this.style.display='none'; document.getElementById('logoFallback').style.display='block'">
+        <div id="logoFallback" style="display:none;font-weight:800;color:var(--accent)">Diyelim Ki?</div>
+      </div>
+    </header>
+    <main>
+      <div class="card" role="main" aria-live="polite">
+        <div class="q-title" id="qTitle">Henüz soru yüklenmedi.</div>
+        <div class="q-body" id="qBody"></div>
+        <div class="controls">
+          <button id="prevBtn" disabled>Önceki</button>
+          <button id="newBtn" class="primary">Yeni Soru</button>
+          <button id="penaltyBtn">Ceza</button>
+        </div>
+      </div>
+    </main>
+    <footer id="status">Yükleniyor...</footer>
+  </div>
+
+  <!-- Penalty modal (güncellendi: üstte pointer ve kalıcı seçim gösterimi) -->
+  <div id="penaltyModal" class="modal-backdrop" role="dialog" aria-hidden="true">
+    <div class="modal" role="document" style="background:var(--card);padding:14px;border-radius:10px;position:relative;">
+      <h3 style="margin:0 0 8px 0">Ceza Çarkı</h3>
+
+      <!-- pointer (yön oku) -->
+      <div class="wheel-pointer" aria-hidden="true"></div>
+
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div id="wheel" class="wheel" title="Çarka tıklayın" role="button" aria-label="Ceza çarkı"></div>
+        <div id="penResult" style="min-height:22px;color:var(--muted);margin-top:6px"></div>
+        <div id="chosenPenalty" style="margin-top:8px;font-weight:800;color:var(--accent)"></div>
+      </div>
+
+      <div style="margin-top:12px;text-align:right">
+        <button id="penContinue">Devam Et</button>
+        <button id="penCancel">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    try {
+      const cardEl = document.querySelector('.card');
+      const qTitle = document.getElementById('qTitle');
+      const qBody = document.getElementById('qBody');
+      const status = document.getElementById('status');
+      const newBtn = document.getElementById('newBtn');
+      const prevBtn = document.getElementById('prevBtn');
+      const penaltyBtn = document.getElementById('penaltyBtn');
+      const penaltyModal = document.getElementById('penaltyModal');
+      const penCancel = document.getElementById('penCancel');
+      const penContinue = document.getElementById('penContinue');
+      const wheel = document.getElementById('wheel');
+      const penResult = document.getElementById('penResult');
+      const chosenPenalty = document.getElementById('chosenPenalty');
+
+      let questions = [];
+      let history = [];
+      let index = -1;
+      let lock = false;
+      let spinning = false;
+      let lastSelectedIndex = null;
+
+      const penalties = ["10 squat yap","1 dakika şarkı söyle","5 şınav yap","Bir yudum iç","Komik bir hikaye anlat","1 dakika dans et"];
+
+      function log(msg, obj){ console.log('[app]', msg, obj||''); }
+      function pickRandom(arr){ if(!arr||arr.length===0) return null; return arr[Math.floor(Math.random()*arr.length)]; }
+
+      function animateCard(){
+        if(!cardEl) return;
+        cardEl.classList.remove('animate');
+        // force reflow
+        void cardEl.offsetWidth;
+        cardEl.classList.add('animate');
+        // remove class after animation to allow retrigger
+        setTimeout(()=> cardEl.classList.remove('animate'), 420);
+      }
+
+      function showQuestion(q){
+        if(!q){ qTitle.textContent = 'Henüz soru yüklenmedi.'; qBody.textContent = ''; return; }
+        qTitle.textContent = q.title || '';
+        qBody.textContent = (q.body || '').replace(/(<([^>]+)>)/gi,'');
+        animateCard();
+      }
+
+      async function loadQuestions(){
+        status.textContent = 'Sunucudan sorular çekiliyor...';
+        try {
+          // admin tarafından yüklenen CSV -> DB'ye aktarıldıysa /api/questions'den çek
+          const res = await fetch('./questions.json', { cache: 'no-store' });
+          if(!res.ok) throw new Error('Sunucu hatası ' + res.status);
+          const data = await res.json();
+          const list = Array.isArray(data.questions) ? data.questions : (Array.isArray(data) ? data : []);
+          questions = list;
+          log('fetch result count', questions.length);
+          if(!questions.length){
+            status.textContent = 'Veritabanı boş veya fetch sonucu boş.';
+            showQuestion(null);
+            return;
+          }
+          status.textContent = `${questions.length} soru yüklendi`;
+          const q = pickRandom(questions);
+          history = q ? [q] : [];
+          index = q ? 0 : -1;
+          showQuestion(q);
+          prevBtn.disabled = index<=0;
+        } catch(err){
+          console.error('loadQuestions error', err);
+          status.textContent = 'Yükleme hatası: ' + (err.message || err);
+          showQuestion(null);
+        }
+      }
+
+      function nextQuestion(){
+        if(!Array.isArray(questions) || questions.length === 0){ status.textContent = 'Önce soruları yükleyin'; return; }
+        const lastId = history[index] && history[index].se_qid ? history[index].se_qid : null;
+        let attempts=0, q=null, maxAttempts=Math.max(5, questions.length*2);
+        while(attempts<maxAttempts){ const cand = pickRandom(questions); if(!cand) break; if(!lastId || cand.se_qid !== lastId){ q=cand; break; } attempts++; }
+        if(!q) q = pickRandom(questions);
+        if(!q){ status.textContent = 'Yeni soru seçilemedi'; return; }
+        history = history.slice(0, index+1);
+        history.push(q); index++; showQuestion(q); prevBtn.disabled = index<=0;
+      }
+
+      // wheel render
+      function renderWheel(){
+        if(!wheel) return;
+        const len = penalties.length;
+        const colors = ['#FF6B6B','#FFD93D','#6BCB77','#4D96FF','#9B7CFF','#FF9F1C'];
+        const sector = 360/len;
+        const stops = penalties.map((p,i)=>{ const from = i*sector; const to = (i+1)*sector; return `${colors[i % colors.length]} ${from}deg ${to}deg`; }).join(', ');
+        wheel.style.background = `conic-gradient(${stops})`;
+        wheel.querySelectorAll('.label').forEach(n=>n.remove());
+        for(let i=0;i<len;i++){
+          const angle = (i + 0.5) * sector;
+          const label = document.createElement('div'); label.className='label'; label.dataset.index = String(i);
+          label.style.position='absolute'; label.style.left='50%'; label.style.top='50%';
+          label.style.transform = `translate(-50%,-50%) rotate(${angle}deg) translateY(-88px) rotate(-${angle}deg)`;
+          label.textContent = penalties[i]; wheel.appendChild(label);
+        }
+      }
+      renderWheel();
+
+      // handlers
+      newBtn.addEventListener('click', ()=>{ if(lock) return; lock=true; try { nextQuestion(); } finally { setTimeout(()=>lock=false,180); } });
+      prevBtn.addEventListener('click', ()=>{ if(index>0){ index--; showQuestion(history[index]); prevBtn.disabled = index<=0; } });
+
+      wheel.addEventListener && wheel.addEventListener('click', ()=>{
+        if(spinning) return;
+        spinning = true; penResult.textContent=''; chosenPenalty.textContent=''; wheel.querySelectorAll('.label.selected').forEach(n=>n.classList.remove('selected'));
+        const len = penalties.length; const sector = 360/len; const spins = Math.floor(Math.random()*3)+4;
+        const targetIndex = Math.floor(Math.random()*len); const sectorStart = targetIndex*sector; const innerOffset = Math.random()*sector; const rand = sectorStart + innerOffset;
+        const total = spins*360 + rand;
+        wheel.style.transition = 'transform 4s cubic-bezier(.33,1,.68,1)'; wheel.style.transform = `rotate(${total}deg)`;
+        wheel.addEventListener('transitionend', function onEnd(){
+          wheel.removeEventListener('transitionend', onEnd);
+          const labels = [...wheel.querySelectorAll('.label')]; const sel = labels.find(l=>Number(l.dataset.index) === targetIndex);
+          if(sel) sel.classList.add('selected');
+          const choice = penalties[targetIndex];
+          penResult.textContent = 'Seçildi: ' + choice; chosenPenalty.textContent = choice; lastSelectedIndex = targetIndex; spinning=false;
+          const finalAngle = total % 360; wheel.style.transition='none'; wheel.style.transform = `rotate(${finalAngle}deg)`;
+        });
+      });
+
+      function openPenaltyModal(){ penResult.textContent='Çarka tıklayın'; chosenPenalty.textContent=''; penaltyModal.classList.add('show'); penaltyModal.setAttribute('aria-hidden','false'); wheel.style.transition='none'; wheel.style.transform='rotate(0deg)'; wheel.querySelectorAll('.label.selected').forEach(n=>n.classList.remove('selected')); spinning=false; lastSelectedIndex = null; }
+      function closePenaltyModal(){ penaltyModal.classList.remove('show'); penaltyModal.setAttribute('aria-hidden','true'); }
+
+      penaltyBtn.addEventListener('click', ()=>{ if(!questions.length){ status.textContent='Önce soruları yükleyin'; return; } openPenaltyModal(); });
+      penCancel.addEventListener('click', closePenaltyModal);
+      penContinue.addEventListener('click', ()=>{
+        closePenaltyModal();
+        if(lastSelectedIndex !== null){ status.textContent = `Ceza: ${penalties[lastSelectedIndex]}`; setTimeout(()=> { status.textContent = `${questions.length} soru yüklendi`; nextQuestion(); }, 900); }
+        else { nextQuestion(); }
+      });
+      penaltyModal.addEventListener('click', (e)=>{ if(e.target === penaltyModal) closePenaltyModal(); });
+
+      // insert theme button
+      const header = document.querySelector('header');
+      const themeBtn = document.createElement('button');
+      themeBtn.className = 'theme-btn';
+      themeBtn.textContent = 'Tema';
+      header.appendChild(themeBtn);
+      themeBtn.addEventListener('click', () => {
+        const t = document.body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        document.body.setAttribute('data-theme', t);
+        localStorage.setItem('theme', t);
+      });
+      // spinner node
+      const spinnerEl = document.createElement('span');
+      spinnerEl.className = 'spinner hidden';
+      spinnerEl.style.marginLeft = '8px';
+      status.appendChild(spinnerEl);
+
+      // keyboard shortcuts
+      window.addEventListener('keydown', (e) => {
+        if(e.code === 'Space'){ e.preventDefault(); document.getElementById('newBtn').click(); }
+        if(e.key === 'ArrowLeft'){ document.getElementById('prevBtn').click(); }
+      });
+
+      // restore theme on load
+      const saved = localStorage.getItem('theme'); if(saved) document.body.setAttribute('data-theme', saved);
+
+      // expose and start
+      window.app = { loadQuestions, nextQuestion, getQuestions: ()=> questions };
+      loadQuestions();
+    } catch(e){
+      console.error('init error', e);
+    }
+  });
+  </script>
+</body>
+</html>
