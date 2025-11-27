@@ -12,3 +12,22 @@ android/.idea/
 .DS_Store
 MyApplication/
 MyApplication2/
+
+# Keystore ve şifreler - asla Git'e gönderme!
+*.jks
+*.keystore
+android/gradle.properties
+
+# Build outputs
+android/app/build/
+android/.gradle/
+
+# Keystore - asla Git'e gönderme!
+*.jks
+*.keystore
+
+# Geçici dosyalar
+*.txt
+*.backup.html
+questions-*.json
+convert.js

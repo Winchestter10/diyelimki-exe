@@ -22,6 +22,10 @@ class MainActivity : AppCompatActivity() {
     settings.domStorageEnabled = true
     settings.loadWithOverviewMode = true
     settings.useWideViewPort = true
+    settings.allowFileAccess = true
+    settings.allowContentAccess = true
+    settings.allowFileAccessFromFileURLs = true
+    settings.allowUniversalAccessFromFileURLs = true
 
     web.webViewClient = WebViewClient()
     web.webChromeClient = WebChromeClient()

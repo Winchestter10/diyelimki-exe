@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="tr">
 <head>
   <meta charset="utf-8" />
@@ -10,14 +10,13 @@
       --card:#0f1720;
       --accent:#7ce3e6;
       --muted:#9aa4b2;
-      --logo-height-desktop: 100px;   /* masaüstü yüksekliği */
-      --logo-height-mobile: 44px;    /* mobil yüksekliği */
+      --logo-height-desktop: 100px;
+      --logo-height-mobile: 44px;
     }
     html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Arial;background:var(--bg);color:#e6eef6}
     .wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:28px}
     header{width:100%;max-width:900px;display:flex;align-items:center;justify-content:center;padding:18px 0;position:relative}
     .brand{font-size:22px;font-weight:800;color:var(--accent);letter-spacing:0.4px}
-    /* logo container / image */
     .brand img{
       display:block;
       height:var(--logo-height-desktop);
@@ -27,7 +26,6 @@
       border-radius: 12px;
     }
     @media (max-width:600px){
-      /* daha küçük ekranlarda küçült */
       .brand img{
         height:var(--logo-height-mobile);
       }
@@ -43,7 +41,6 @@
     footer{width:100%;max-width:900px;padding:8px 0;text-align:center;color:var(--muted);font-size:12px}
     .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.6);display:flex;align-items:center;justify-content:center;z-index:50;visibility:hidden;opacity:0;transition:opacity .18s}
     .modal-backdrop.show{visibility:visible;opacity:1}
-    /* pointer styling */
     .wheel-pointer{
       position:absolute;
       left:50%;
@@ -56,26 +53,16 @@
       z-index:40;
       filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
     }
-
-    /* wheel & label */
     .wheel{ width:220px;height:220px;border-radius:50%;box-shadow:0 6px 20px rgba(0,0,0,0.6); cursor:pointer;position:relative;overflow:hidden;border:6px solid rgba(255,255,255,0.03); transition: transform 4s cubic-bezier(.33,1,.68,1); margin:8px 0}
     .wheel::after{ content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%); width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,0.5);border:3px solid rgba(255,255,255,0.06); z-index:20}
     .label{ transition: transform .2s, color .2s; color:#fff; font-size:11px; font-weight:700; width:110px; text-align:center; z-index:10; pointer-events:none }
     .label.selected{ transform: scale(1.06) translateY(-6px); color:#000; font-weight:900; background:rgba(255,255,255,0.9); border-radius:6px; padding:2px 4px; }
-
-    /* spinner */
     .spinner{width:36px;height:36px;border:4px solid rgba(255,255,255,0.08);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;display:inline-block;vertical-align:middle}
     @keyframes spin{to{transform:rotate(360deg)}}
-
-    /* theme button small */
-    .theme-btn{position:absolute;right:20px;top:18px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,0.03);font-weight:700}
-
-    /* fade/slide animation for question */
     @keyframes fadeSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .card.animate .q-title,
     .card.animate .q-body { animation: fadeSlide 360ms cubic-bezier(.2,.9,.2,1) both; }
-
-    /* mobile adjustments */
+    .music-btn{position:fixed;top:20px;right:20px;padding:10px 14px;border-radius:50%;background:rgba(255,255,255,0.08);font-size:20px;z-index:100}
     @media (max-width:600px){
       .controls{flex-direction:column;gap:10px}
       button{padding:14px 20px;font-size:1rem;border-radius:12px}
@@ -93,10 +80,10 @@
   <div class="wrap">
     <header>
       <div class="brand">
-        <img src="assets/Gemini_Generated_Image_j53q0aj53q0aj53q.png"
+        <img src="logo.png"
              alt="Diyelim Ki logo" id="appLogo"
-             onerror="console.warn('logo yüklenemedi:', this.src); this.style.display='none'; document.getElementById('logoFallback').style.display='block'">
-        <div id="logoFallback" style="display:none;font-weight:800;color:var(--accent)">Diyelim Ki?</div>
+             onerror="console.warn('logo yüklenemedi'); this.style.display='none'; document.getElementById('logoFallback').style.display='block'">
+        <div id="logoFallback" style="display:none;font-weight:800;color:var(--accent)">🤔 Diyelim Ki?</div>
       </div>
     </header>
     <main>
@@ -113,20 +100,15 @@
     <footer id="status">Yükleniyor...</footer>
   </div>
 
-  <!-- Penalty modal (güncellendi: üstte pointer ve kalıcı seçim gösterimi) -->
   <div id="penaltyModal" class="modal-backdrop" role="dialog" aria-hidden="true">
     <div class="modal" role="document" style="background:var(--card);padding:14px;border-radius:10px;position:relative;">
       <h3 style="margin:0 0 8px 0">Ceza Çarkı</h3>
-
-      <!-- pointer (yön oku) -->
       <div class="wheel-pointer" aria-hidden="true"></div>
-
       <div style="display:flex;flex-direction:column;align-items:center">
         <div id="wheel" class="wheel" title="Çarka tıklayın" role="button" aria-label="Ceza çarkı"></div>
         <div id="penResult" style="min-height:22px;color:var(--muted);margin-top:6px"></div>
         <div id="chosenPenalty" style="margin-top:8px;font-weight:800;color:var(--accent)"></div>
       </div>
-
       <div style="margin-top:12px;text-align:right">
         <button id="penContinue">Devam Et</button>
         <button id="penCancel">Kapat</button>
@@ -180,16 +162,16 @@
         animateCard();
       }
 
-      async function loadQuestions() {
+      async function loadQuestions(){
+        status.textContent = 'Sorular yükleniyor...';
         try {
-          const res = await fetch('./questions.json', { cache: 'no-store' });
-          if (!res.ok) throw new Error('Failed to fetch');
-          const data = await res.json();
-          allQuestions = data.questions || data;
-          questions = Array.isArray(allQuestions) ? allQuestions : [];
-          log('fetch result count', questions.length);
+          const data = {"questions":[{"se_qid":1,"title":"Sevgilini mi yoksa anneni mi kurtarırdın?","body":""},{"se_qid":2,"title":"1 milyon dolar karşılığında 10 yıl ömründen vazgeçer miydin?","body":""},{"se_qid":3,"title":"Dünyadaki tüm sırları öğrenip, sonsuza kadar yalnız kalmak ister miydin?","body":""},{"se_qid":4,"title":"Tüm hatıralarını silip yeni bir hayat mı isterdin, yoksa eskisine devam mı ederdin?","body":""},{"se_qid":5,"title":"Gerçeği bilmek mi, sonsuza kadar mutlu bir yalan yaşamak mı?","body":""},{"se_qid":6,"title":"1 kişiyi öldürerek 1000 kişiyi kurtarır mıydın?","body":""},{"se_qid":7,"title":"Asla yalan söyleyememek mi, yoksa kimsenin sana inanmadığı bir hayat mı?","body":""},{"se_qid":8,"title":"Zengin ama mutsuz mu, fakir ama huzurlu mu olmak isterdin?","body":""},{"se_qid":9,"title":"Sevdiğin kişiyi unutmak mı, yoksa hiç sevememek mi?","body":""},{"se_qid":10,"title":"Sonsuza kadar yaşamak ama yalnız kalmak mı, yoksa kısa ama sevgi dolu bir hayat mı?","body":""},{"se_qid":11,"title":"10 yıl öncesine dönüp her şeyi değiştirme şansın olsa kullanır mıydın?","body":""},{"se_qid":12,"title":"Bir günlüğüne görünmez olsan kimi ziyaret ederdin?","body":""},{"se_qid":13,"title":"Başkasının acısını almak mı, yoksa kendi acını başkasına vermek mi?","body":""},{"se_qid":14,"title":"En yakın arkadaşının sana ihanet ettiğini öğrenmek mi, yoksa asla öğrenmemek mi?","body":""},{"se_qid":15,"title":"Her düşündüğünü yüksek sesle söylemek zorunda kalmak ister miydin?","body":""},{"se_qid":16,"title":"Birinin seni unutmasına izin vermek mi, yoksa seni acıyla hatırlamasına izin vermek mi?","body":""},{"se_qid":17,"title":"Dünyayı kurtarıp kendini feda etmek mi, yoksa kendini kurtarıp dünyayı yok etmek mi?","body":""},{"se_qid":18,"title":"Geçmişini silmek mi, geleceğini bilmek mi?","body":""},{"se_qid":19,"title":"Herkesin seni sevdiği bir sahte hayat mı, yoksa kimsenin sevmediği bir gerçek hayat mı?","body":""},{"se_qid":20,"title":"Sevgilinin sana asla yalan söylememesi ama seni sevmemesi mi, yoksa seni sevmesi ama bazen yalan söylemesi mi?","body":""},{"se_qid":21,"title":"Herkesin düşüncelerini okuyabilmek ama kimseyle duygusal bağ kuramamak ister miydin?","body":""},{"se_qid":22,"title":"24 saat boyunca dünyada tek insan sen olsan ne yapardın?","body":""},{"se_qid":23,"title":"Sevdiğin kişinin seni unutup mutlu olması mı, yoksa seni hatırlayıp üzülmesi mi?","body":""},{"se_qid":24,"title":"Ölmüş birini bir günlüğüne geri getirmek mi, yoksa geleceğini görmek mi?","body":""},{"se_qid":25,"title":"Tüm insanlık seni unutsa ama sen her şeyi hatırlasan ne hissederdin?","body":""},{"se_qid":26,"title":"Zamanı durdurabilmek ama her durdurduğunda ömründen bir yıl gitse kabul eder miydin?","body":""},{"se_qid":27,"title":"Herkesi affedebilmek mi, yoksa kimseye ihtiyaç duymamak mı?","body":""},{"se_qid":28,"title":"1 dakikalık gelecek görme gücü mü, yoksa 1 geçmiş hatayı düzeltme şansı mı?","body":""},{"se_qid":29,"title":"Zihnini değiştirebilmek mi, dünyayı değiştirebilmek mi?","body":""},{"se_qid":30,"title":"Tüm insanlığın sana ihtiyaç duyduğu ama seni sevmediği bir dünyada yaşar mıydın?","body":""},{"se_qid":31,"title":"Gerçek aşkı bulmak ama 5 yıl sonra kaybetmek mi, hiç bulamamak mı?","body":""},{"se_qid":32,"title":"Herkesin senin hakkında düşündüğünü bilmek ister miydin?","body":""},{"se_qid":33,"title":"Sevgilinin telefonuna bakar mıydın?","body":""},{"se_qid":34,"title":"Asla internete giremeyecek olmak mı, yoksa tüm sosyal ilişkilerini kaybetmek mı?","body":""},{"se_qid":35,"title":"Bir daha ağlayamamak mı, bir daha gülememek mi?","body":""},{"se_qid":36,"title":"Herkesin seni tanıdığı ama kimsenin anlamadığı bir dünyada yaşamak mı, yoksa tam tersi mi?","body":""},{"se_qid":37,"title":"Her gün aynı günü yaşamak mı, her gün farklı bir dünyada uyanmak mı?","body":""},{"se_qid":38,"title":"5 dakika geleceği görmek mi, yoksa 5 dakika geçmişe dönmek mı?","body":""},{"se_qid":39,"title":"Sevdiğin kişiyi kurtarmak için 100 yabancının ölmesine izin verir miydin?","body":""},{"se_qid":40,"title":"Herkesin senin yaptığın hatayı bilmesini mi, yoksa senin bilmediğin bir sırrın ortaya çıkmasını mı isterdin?","body":""},{"se_qid":41,"title":"İnsanların seni sevmesini mi isterdin, yoksa saygı duymasını mı?","body":""},{"se_qid":42,"title":"Sadece bir günlüğüne geçmişe dönsen kimi görmek isterdin?","body":""},{"se_qid":43,"title":"Dünyada barışı sağlamak için sevdiklerinden vazgeçer miydin?","body":""},{"se_qid":44,"title":"Hayatının geri kalanını tek başına bir adada mı geçirmek isterdin, yoksa kalabalık bir şehirde ama yalnız hissederek mi?","body":""},{"se_qid":45,"title":"Herkesin seni yanlış anlaması mı, yoksa kimsenin seni hiç duymaması mı?","body":""},{"se_qid":46,"title":"Kendi ölüm tarihini bilmek ister miydin?","body":""},{"se_qid":47,"title":"Zengin ama hasta olmak mı, sağlıklı ama fakir olmak mı?","body":""},{"se_qid":48,"title":"Tüm yalanların ortaya çıksa ne yapardın?","body":""},{"se_qid":49,"title":"En büyük korkunla yüzleşmek mi, ondan kaçmak mı?","body":""},{"se_qid":50,"title":"Herkes seni affetse ama sen kendini affedemesin mi, yoksa tam tersi mi?","body":""},{"se_qid":51,"title":"Birini sonsuza kadar sevmek ama o seni hiç sevmesin mi, yoksa hiç sevememek mi?","body":""},{"se_qid":52,"title":"Dünyada adını tarihe yazdırmak mı, yoksa sevdiğin insanların kalbinde yaşamak mı?","body":""},{"se_qid":53,"title":"Sadece 1 dilek hakkın olsa ne isterdin?","body":""},{"se_qid":54,"title":"Tüm dünyanın seni izlediği bir günde ne yapardın?","body":""},{"se_qid":55,"title":"Hiç uyumadan yaşamak mı, yoksa rüya görmeden yaşamak mı?","body":""},{"se_qid":56,"title":"Sadece bir kişiyi sonsuza kadar mutlu edebileceksin; kim olurdu?","body":""},{"se_qid":57,"title":"Aşkı mı seçerdin, özgürlüğü mü?","body":""},{"se_qid":58,"title":"Gerçeği bilip acı çekmek mi, bilmeyip huzurlu yaşamak mı?","body":""},{"se_qid":59,"title":"Herkesin sana dürüst olduğu bir dünyada yaşamak ister miydin?","body":""},{"se_qid":60,"title":"Sadece 1 günü tekrar yaşama şansın olsa hangisi olurdu?","body":""},{"se_qid":61,"title":"İnsanların seni sevmesi için birini üzmek zorunda olsan yapar mıydın?","body":""},{"se_qid":62,"title":"Kendi hayatını mı kurtarırdın, yoksa sevdiklerinin mi?","body":""},{"se_qid":63,"title":"Öldükten sonra unutulmak mı, kötü anılmak mı?","body":""},{"se_qid":64,"title":"Gerçeği bilip kaybetmek mı, bilmemek ama kazanmak mı?","body":""},{"se_qid":65,"title":"Her gün aynı hatayı yapmak mı, hiç hata yapamamak mı?","body":""},{"se_qid":66,"title":"Tüm insanları kurtarıp sevdiklerinden birini feda etmek mi?","body":""},{"se_qid":67,"title":"Asla duygulanamamak mı, her şeye ağlamak mı?","body":""},{"se_qid":68,"title":"Geçmişinle yüzleşmek mi, geleceğini gizlemek mı?","body":""},{"se_qid":69,"title":"Kendi kaderini yazabilmek mi, başkasınınkini değiştirmek mi?","body":""},{"se_qid":70,"title":"1 saniyede her dili konuşabilmek ama asla birine bağlanamamak mı?","body":""},{"se_qid":71,"title":"Zamanı geri almak ama her seferinde bir anını kaybetmek mi?","body":""},{"se_qid":72,"title":"1 kez sonsuz aşk, yoksa sonsuz kısa aşklar mı?","body":""},{"se_qid":73,"title":"10 yıl yalnız yaşamak mı, yoksa 10 yıl boyunca sürekli göz önünde olmak mı?","body":""},{"se_qid":74,"title":"En büyük sırrının ortaya çıkması mı, en büyük hayalin yok olması mı?","body":""},{"se_qid":75,"title":"Herkesin seni eleştirdiği ama haklı olduğun bir dünyada yaşamak mı?","body":""},{"se_qid":76,"title":"Zihnini başkalarına açmak mı, onların zihnini görmek mi?","body":""},{"se_qid":77,"title":"Her şeyini kaybedip sıfırdan başlamak mı, hiç risk almamak mı?","body":""},{"se_qid":78,"title":"Sadece bir kez zaman yolculuğu yapabilsen nereye giderdin?","body":""},{"se_qid":79,"title":"Sonsuza kadar genç kalmak ama sevdiklerinin yaşlanmasını izlemek mi?","body":""},{"se_qid":80,"title":"Birini kurtarıp diğerini kaybetmek mi, ikisini de kaybetmemek için hiçbir şey yapmamak mı?","body":""},{"se_qid":81,"title":"Başarı mı önemli, mutluluk mu?","body":""},{"se_qid":82,"title":"Herkesin seni yanlış anladığı bir dünyada mı yaşardın, yoksa kimsenin seni fark etmediği bir dünyada mı?","body":""},{"se_qid":83,"title":"Ölmeden önce son 1 saatini nasıl geçirirdin?","body":""},{"se_qid":84,"title":"Tüm duygularını silebilmek ister miydin?","body":""},{"se_qid":85,"title":"En büyük korkunla barışabilir miydin?","body":""},{"se_qid":86,"title":"Birine seni unutması için yalan söyler miydin?","body":""},{"se_qid":87,"title":"Her istediğini bilmek ama asla hissedememek mi?","body":""},{"se_qid":88,"title":"Zamanı durdurmak mı, zamanda yolculuk yapmak mı?","body":""},{"se_qid":89,"title":"Herkesin seni sevmesi ama kimsenin seni tanımaması mı?","body":""},{"se_qid":90,"title":"Birine sonsuz güvenmek mi, kimseye güvenmemek mi?","body":""},{"se_qid":91,"title":"Birine ihanet edip onu korumak mı, sadık kalıp onu kaybetmek mi?","body":""},{"se_qid":92,"title":"Dünyayı kurtarmak için en yakın dostunu feda eder miydin?","body":""},{"se_qid":93,"title":"Zihnindeki tüm düşüncelerin yüksek sesle söylenmesi mi, yoksa asla konuşamamak mı?","body":""},{"se_qid":94,"title":"Herkes seni yargılasa bile doğruyu yapar mıydın?","body":""},{"se_qid":95,"title":"Hayatın bir film olsa, sonunu bilmek ister miydin?","body":""},{"se_qid":96,"title":"Tüm geçmişi unutmak mı, geleceği hiç yaşamamak mı?","body":""},{"se_qid":97,"title":"Tek başına mutlu olmak mı, kalabalık içinde yalnız kalmak mı?","body":""},{"se_qid":98,"title":"En kötü anını tekrar yaşamak mı, en iyi anını unutmak mı?","body":""},{"se_qid":99,"title":"Kendi kaderini değiştirmek mi, başkasınınkini düzeltmek mi?","body":""},{"se_qid":100,"title":"Oyun bitsin ama huzurlu ol, yoksa oyun devam etsin ama acı içinde yaşa?","body":""}]};
+          
+          const list = Array.isArray(data.questions) ? data.questions : [];
+          questions = list;
+          log('sorular yüklendi', questions.length);
           if(!questions.length){
-            status.textContent = 'Veritabanı boş veya fetch sonucu boş.';
+            status.textContent = 'Soru listesi boş.';
             showQuestion(null);
             return;
           }
@@ -199,9 +181,9 @@
           index = q ? 0 : -1;
           showQuestion(q);
           prevBtn.disabled = index<=0;
-        } catch (err) {
-          console.error('Error loading questions:', err);
-          alert('Sorular yüklenemedi: ' + err.message);
+        } catch(err){
+          console.error('loadQuestions error', err);
+          status.textContent = 'Yükleme hatası: ' + (err.message || err);
           showQuestion(null);
         }
       }
@@ -217,7 +199,6 @@
         history.push(q); index++; showQuestion(q); prevBtn.disabled = index<=0;
       }
 
-      // wheel render
       function renderWheel(){
         if(!wheel) return;
         const len = penalties.length;
@@ -236,7 +217,6 @@
       }
       renderWheel();
 
-      // handlers
       newBtn.addEventListener('click', ()=>{ if(lock) return; lock=true; try { nextQuestion(); } finally { setTimeout(()=>lock=false,180); } });
       prevBtn.addEventListener('click', ()=>{ if(index>0){ index--; showQuestion(history[index]); prevBtn.disabled = index<=0; } });
 
@@ -269,33 +249,28 @@
       });
       penaltyModal.addEventListener('click', (e)=>{ if(e.target === penaltyModal) closePenaltyModal(); });
 
-      // insert theme button
-      const header = document.querySelector('header');
-      const themeBtn = document.createElement('button');
-      themeBtn.className = 'theme-btn';
-      themeBtn.textContent = 'Tema';
-      header.appendChild(themeBtn);
-      themeBtn.addEventListener('click', () => {
-        const t = document.body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-        document.body.setAttribute('data-theme', t);
-        localStorage.setItem('theme', t);
+      // Müzik butonu
+      const bgMusic = new Audio('background-music.mp3');
+      bgMusic.loop = true;
+      bgMusic.volume = 0.3;
+      const musicBtn = document.createElement('button');
+      musicBtn.className = 'music-btn';
+      musicBtn.textContent = '🔇';
+      document.body.appendChild(musicBtn);
+      let musicPlaying = false;
+      musicBtn.addEventListener('click', () => {
+        if(musicPlaying) { bgMusic.pause(); musicBtn.textContent = '🔇'; }
+        else { bgMusic.play().catch(e=>console.warn('müzik çalma hatası',e)); musicBtn.textContent = '🔊'; }
+        musicPlaying = !musicPlaying;
       });
-      // spinner node
-      const spinnerEl = document.createElement('span');
-      spinnerEl.className = 'spinner hidden';
-      spinnerEl.style.marginLeft = '8px';
-      status.appendChild(spinnerEl);
 
-      // keyboard shortcuts
       window.addEventListener('keydown', (e) => {
-        if(e.code === 'Space'){ e.preventDefault(); document.getElementById('newBtn').click(); }
-        if(e.key === 'ArrowLeft'){ document.getElementById('prevBtn').click(); }
+        if(e.code === 'Space'){ e.preventDefault(); newBtn.click(); }
+        if(e.key === 'ArrowLeft'){ prevBtn.click(); }
       });
 
-      // restore theme on load
       const saved = localStorage.getItem('theme'); if(saved) document.body.setAttribute('data-theme', saved);
 
-      // expose and start
       window.app = { loadQuestions, nextQuestion, getQuestions: ()=> questions };
       loadQuestions();
     } catch(e){
